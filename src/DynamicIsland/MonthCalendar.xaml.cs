@@ -65,21 +65,14 @@ public partial class MonthCalendar : UserControl
         NextMonthButton.IsEnabled = _month != FirstOfMonth(DateOnly.MaxValue);
 
         int weekdayOffset = (_month.DayOfWeek - DayOfWeek.Monday + 7) % 7;
-        int firstDay = _month.DayNumber - weekdayOffset;
-        var days = new CalendarDay?[42];
-        for (int index = 0; index < days.Length; index++)
+        int daysInMonth = DateTime.DaysInMonth(_month.Year, _month.Month);
+        var days = new CalendarDay?[weekdayOffset + daysInMonth];
+        for (int day = 1; day <= daysInMonth; day++)
         {
-            int dayNumber = firstDay + index;
-            if (dayNumber < DateOnly.MinValue.DayNumber || dayNumber > DateOnly.MaxValue.DayNumber)
-                continue;
-
-            var date = DateOnly.FromDayNumber(dayNumber);
-            if (date.Month != _month.Month)
-                continue;
-
+            var date = new DateOnly(_month.Year, _month.Month, day);
             bool isToday = date == _today;
             string label = date.ToString("D", Spanish);
-            days[index] = new CalendarDay(date.Day, isToday ? $"{label} (hoy)" : label, isToday);
+            days[weekdayOffset + day - 1] = new CalendarDay(day, isToday ? $"{label} (hoy)" : label, isToday);
         }
 
         CalendarDays.ItemsSource = days;

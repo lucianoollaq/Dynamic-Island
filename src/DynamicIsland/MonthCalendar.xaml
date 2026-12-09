@@ -3,14 +3,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="28"/>
-            <RowDefinition Height="19"/>
+            <RowDefinition Height="27"/>
+            <RowDefinition Height="20"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <Grid>
-            <TextBlock x:Name="MonthTitle" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
-                       TextTrimming="CharacterEllipsis" Margin="3,0,75,0" AutomationProperties.LiveSetting="Polite"/>
+            <TextBlock x:Name="MonthTitle" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"
+                       LineHeight="18" LineStackingStrategy="BlockLineHeight"
+                       TextTrimming="CharacterEllipsis" Margin="4,0,75,0" AutomationProperties.LiveSetting="Polite"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <Button x:Name="TodayButton" Style="{StaticResource IslandHeaderButton}" Width="29" Height="24"
                         Content="Hoy" FontSize="10" Click="OnToday" AutomationProperties.Name="Volver a hoy"/>
@@ -29,31 +30,32 @@
             <UniformGrid.Resources>
                 <Style TargetType="TextBlock">
                     <Setter Property="TextAlignment" Value="Center"/>
+                    <Setter Property="VerticalAlignment" Value="Center"/>
                     <Setter Property="FontSize" Value="10"/>
                     <Setter Property="FontWeight" Value="SemiBold"/>
                     <Setter Property="Foreground" Value="{StaticResource QuietTextBrush}"/>
                 </Style>
             </UniformGrid.Resources>
-            <TextBlock Text="Lun"/>
-            <TextBlock Text="Mar"/>
-            <TextBlock Text="Mié"/>
-            <TextBlock Text="Jue"/>
-            <TextBlock Text="Vie"/>
-            <TextBlock Text="Sáb"/>
-            <TextBlock Text="Dom"/>
+            <TextBlock Text="L" AutomationProperties.Name="Lunes"/>
+            <TextBlock Text="M" AutomationProperties.Name="Martes"/>
+            <TextBlock Text="M" AutomationProperties.Name="Miércoles"/>
+            <TextBlock Text="J" AutomationProperties.Name="Jueves"/>
+            <TextBlock Text="V" AutomationProperties.Name="Viernes"/>
+            <TextBlock Text="S" AutomationProperties.Name="Sábado"/>
+            <TextBlock Text="D" AutomationProperties.Name="Domingo"/>
         </UniformGrid>
 
-        <Border Grid.Row="2" ClipToBounds="True">
+        <Border Grid.Row="2" Margin="0,2,0,2" ClipToBounds="True">
             <ItemsControl x:Name="CalendarDays" AutomationProperties.Name="Días del mes">
                 <ItemsControl.RenderTransform><TranslateTransform/></ItemsControl.RenderTransform>
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <UniformGrid Rows="6" Columns="7"/>
+                        <UniformGrid Columns="7"/>
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border x:Name="DayMarker" Width="24" Height="24" CornerRadius="5"
+                        <Border x:Name="DayMarker" Width="26" Height="26" CornerRadius="5"
                                 HorizontalAlignment="Center" VerticalAlignment="Center">
                             <TextBlock x:Name="DayText" Text="{Binding Number}" AutomationProperties.Name="{Binding Label}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12"

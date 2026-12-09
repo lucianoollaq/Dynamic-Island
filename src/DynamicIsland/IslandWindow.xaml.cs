@@ -24,11 +24,12 @@ public partial class IslandWindow : Window
     private const double CompactHeight = 41;
     private const double PeekWidth = 104;
     private const double PeekHeight = 9;
-    private const double CalendarWidth = 448;
-    private const double CalendarHeight = 286;
+    private const double CalendarWidth = 480;
+    private const double CalendarHeight = 290;
     private const double MusicWidth = 366;
-    private const double MusicHeight = 166;
-    private const double CompactBackgroundOpacity = 0.85;
+    private const double MusicHeight = 182;
+    private const double CompactBackgroundOpacity = 0.60;
+    private const double ExpandedBackgroundOpacity = 0.85;
     private static readonly (double MinimumScale, double Frequency, double Phase)[] WaveformMotion =
         [(0.38, 2.05, 0), (0.24, 1.65, 0.45), (0.28, 1.90, 0.28), (0.30, 1.60, 0.74), (0.40, 2.23, 0.53)];
 
@@ -284,7 +285,13 @@ public partial class IslandWindow : Window
         var duration = TimeSpan.FromMilliseconds(view == IslandView.Peek || !IsExpanded ? 250 : 285);
         AnimateSize(FrameworkElement.WidthProperty, width, duration);
         AnimateSize(FrameworkElement.HeightProperty, height, duration);
-        AnimateBackground(view == IslandView.Compact ? CompactBackgroundOpacity : 1, duration);
+        double backgroundOpacity = view switch
+        {
+            IslandView.Compact => CompactBackgroundOpacity,
+            IslandView.Peek => 1,
+            _ => ExpandedBackgroundOpacity
+        };
+        AnimateBackground(backgroundOpacity, duration);
 
         bool switchingPanels = wasExpanded && IsExpanded;
         if (view == IslandView.Peek || previous == IslandView.Peek)
@@ -609,7 +616,9 @@ public partial class IslandWindow : Window
 
     private void RefreshCompactMedia(MediaState state)
     {
-        CompactWaveform.Visibility = state.IsPlaying ? Visibility.Visible : Visibility.Collapsed;
+        var playbackVisibility = state.IsPlaying ? Visibility.Visible : Visibility.Collapsed;
+        CompactWaveform.Visibility = playbackVisibility;
+        MusicButton.Visibility = playbackVisibility;
         CompactCover.ImageSource = state.Cover;
         CompactArtwork.Visibility = state.Cover is null ? Visibility.Collapsed : Visibility.Visible;
     }
