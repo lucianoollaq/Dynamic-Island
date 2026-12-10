@@ -73,6 +73,7 @@ public partial class IslandWindow : Window
 
         _media = new MediaSession(Dispatcher);
         _media.Changed += RefreshMedia;
+        _volumeTick.Tick += (_, _) => RefreshVolume(rescan: !MusicVolumeSlider.IsMouseCaptureWithin);
         _tick = new DispatcherTimer(DispatcherPriority.Background)
         {
             Interval = TimeSpan.FromMilliseconds(250)
@@ -271,6 +272,8 @@ public partial class IslandWindow : Window
         var previous = _view;
         bool wasExpanded = IsExpanded;
         _view = view;
+        if (previous == IslandView.Music)
+            ShowVolume(false, animated: false);
 
         CollapseButton.Visibility = IsExpanded ? Visibility.Visible : Visibility.Collapsed;
         RefreshHeaderActions();
@@ -665,6 +668,8 @@ public partial class IslandWindow : Window
         NextButton.IsEnabled = !_sendingMediaCommand && state.CanNext;
         PlaybackIcon.Data = (Geometry)FindResource(state.IsPlaying ? "Pause" : "Play");
         AutomationProperties.SetName(PlaybackButton, state.IsPlaying ? "Pausar reproducción" : "Reproducir");
+        if (_volumeOpen && _volumeSource != state.SourceAppId)
+            RefreshVolume(rescan: true);
         RefreshCompact();
     }
 
@@ -695,6 +700,7 @@ public partial class IslandWindow : Window
         _tick.Stop();
         _waveformTick.Stop();
         _collapseDelay.Stop();
+        ShowVolume(false, animated: false);
         _media.Changed -= RefreshMedia;
         _media.Dispose();
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;

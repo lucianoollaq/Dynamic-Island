@@ -26,6 +26,7 @@
     <Geometry x:Key="Pause">M 4,3 H 7 V 13 H 4 Z M 9,3 H 12 V 13 H 9 Z</Geometry>
     <Geometry x:Key="Next">M 3,3 L 11,8 3,13 Z M 12,3 H 14 V 13 H 12 Z</Geometry>
     <Geometry x:Key="Previous">M 13,3 L 5,8 13,13 Z M 2,3 H 4 V 13 H 2 Z</Geometry>
+    <Geometry x:Key="SpeakerIcon">M 2,6 H 5 L 9,3 V 13 L 5,10 H 2 Z M 11,5 Q 14,8 11,11 M 13,3 Q 18,8 13,13</Geometry>
     <Geometry x:Key="Reset">M 4,5 A 5,5 0 1 1 3,9 M 4,2 L 4,5.5 7.5,5.5</Geometry>
 
     <Geometry x:Key="ChevronLeft">M 8,3 L 4,7 8,11</Geometry>
@@ -72,6 +73,58 @@
                 <Setter Property="Opacity" Value="0.4"/>
             </Trigger>
         </Style.Triggers>
+    </Style>
+
+    <Style x:Key="MusicVolumeSliderStyle" TargetType="Slider">
+        <Setter Property="Focusable" Value="True"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid Background="Transparent">
+                        <Border Width="5" Margin="0,6" HorizontalAlignment="Center" CornerRadius="2.5" Background="#55FFFFFF"/>
+                        <Track x:Name="PART_Track" Focusable="False" Orientation="{TemplateBinding Orientation}">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="{x:Static Slider.DecreaseLarge}" Focusable="False">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Grid Background="Transparent">
+                                                <Border Width="5" Margin="0,0,0,6" HorizontalAlignment="Center" CornerRadius="2.5"
+                                                        Background="{StaticResource TextBrush}"/>
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="{x:Static Slider.IncreaseLarge}" Focusable="False">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Background="Transparent"/>
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Width="12" Height="12">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Ellipse Fill="{StaticResource TextBrush}"/>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                        <Border x:Name="FocusOutline" IsHitTestVisible="False" BorderThickness="1" CornerRadius="5"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="FocusOutline" Property="BorderBrush" Value="{StaticResource QuietTextBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="IslandButton" TargetType="Button">

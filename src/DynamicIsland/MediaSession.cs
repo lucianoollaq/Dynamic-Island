@@ -20,6 +20,7 @@ internal sealed record MediaState(
     string Title, string Artist, BitmapSource? Cover,
     bool IsPlaying, bool CanToggle, bool CanPrevious, bool CanNext)
 {
+    public string SourceAppId { get; init; } = "";
     public static MediaState Empty { get; } = new("", "", null, false, false, false, false);
 }
 
@@ -168,6 +169,7 @@ internal sealed class MediaSession(Dispatcher dispatcher) : IDisposable
             bool playing = playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
             return state with
             {
+                SourceAppId = session.SourceAppUserModelId,
                 IsPlaying = playing,
                 CanToggle = controls?.IsPlayPauseToggleEnabled == true ||
                             (playing ? controls?.IsPauseEnabled : controls?.IsPlayEnabled) == true,

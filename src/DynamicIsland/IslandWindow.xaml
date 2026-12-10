@@ -175,6 +175,40 @@
                             Style="{StaticResource MusicIconButton}" Width="34" Height="34" IsEnabled="False">
                         <Path Data="{StaticResource Next}" Width="11" Height="11" Stretch="Uniform" Fill="{StaticResource TextBrush}"/>
                     </Button>
+                    <Grid x:Name="VolumeArea" Width="34" Height="34" Margin="9,0,0,0"
+                          MouseLeave="OnVolumeMouseLeave" IsKeyboardFocusWithinChanged="OnVolumeFocusChanged"
+                          IsMouseCaptureWithinChanged="OnVolumeCaptureChanged">
+                        <Button x:Name="VolumeButton" Panel.ZIndex="1" Style="{StaticResource IslandHeaderButton}"
+                                MouseEnter="OnVolumeMouseEnter" Click="OnVolumeClick"
+                                AutomationProperties.Name="Mostrar volumen del reproductor">
+                            <Path Style="{StaticResource IconStroke}" Data="{StaticResource SpeakerIcon}" Width="15" Height="15"/>
+                        </Button>
+                        <Canvas ClipToBounds="False">
+                            <Border x:Name="VolumeReveal" Width="56" Height="88" Canvas.Left="-11" Canvas.Bottom="32"
+                                    Padding="6,6,6,7" Background="#202020" CornerRadius="8" RenderTransformOrigin="0.5,1"
+                                    Opacity="0" Visibility="Hidden" IsEnabled="False" IsHitTestVisible="False">
+                                <Border.RenderTransform><ScaleTransform ScaleY="0.92"/></Border.RenderTransform>
+                                <Grid>
+                                    <Grid x:Name="VolumeControls">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock x:Name="VolumeValue" HorizontalAlignment="Center" Margin="0,0,0,3"
+                                                   FontSize="10" Typography.NumeralAlignment="Tabular" Foreground="{StaticResource MutedBrush}"/>
+                                        <Slider x:Name="MusicVolumeSlider" Grid.Row="1" Orientation="Vertical" Width="28"
+                                                HorizontalAlignment="Center" Minimum="0" Maximum="100" TickFrequency="1"
+                                                IsSnapToTickEnabled="True" SmallChange="1" LargeChange="10" IsMoveToPointEnabled="True"
+                                                Style="{StaticResource MusicVolumeSliderStyle}" ValueChanged="OnMusicVolumeChanged"
+                                                AutomationProperties.Name="Volumen del reproductor" AutomationProperties.HelpText="Porcentaje"/>
+                                    </Grid>
+                                    <TextBlock x:Name="VolumeUnavailable" Text="Volumen no disponible" FontSize="10" Visibility="Collapsed"
+                                               TextAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Center"
+                                               Foreground="{StaticResource MutedBrush}"/>
+                                </Grid>
+                            </Border>
+                        </Canvas>
+                    </Grid>
                 </StackPanel>
             </StackPanel>
         </Grid>
