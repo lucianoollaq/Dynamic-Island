@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
+using System.Linq;
 using System.Media;
 using System.Threading.Tasks;
 using System.Windows;
@@ -42,6 +45,7 @@ public partial class IslandWindow : Window
     }
 
     private readonly FocusTimer _focusTimer = new(TimeProvider.System);
+    private SoundPlayer? _focusCompletionSound;
     private readonly MediaSession _media;
     private readonly DispatcherTimer _tick;
     private readonly DispatcherTimer _collapseDelay;
@@ -61,6 +65,17 @@ public partial class IslandWindow : Window
     private string _timerDisplay = "";
     private bool IsExpanded => _view is IslandView.Calendar or IslandView.Music;
     private bool _closing;
+    private IReadOnlyList<DesktopApp> _fixedIslandApps = [];
+    private nint _checkedForeground;
+    private bool _foregroundIsFixed;
+
+    internal void SetFixedApps(IReadOnlyList<DesktopApp> apps)
+    {
+        _fixedIslandApps = apps;
+        _checkedForeground = 0;
+        _foregroundIsFixed = false;
+        RefreshForegroundOverlap();
+    }
 
     public IslandWindow()
     {
@@ -420,6 +435,20 @@ public partial class IslandWindow : Window
             return;
 
         bool overlaps = NativeWindow.Overlaps(foreground, _islandArea);
+        if (overlaps && _fixedIslandApps.Count != 0)
+        {
+            if (foreground != _checkedForeground)
+            {
+                _checkedForeground = foreground;
+                var identity = DesktopAppIdentity.IdentifyWindow(foreground);
+                _foregroundIsFixed = _fixedIslandApps.Any(app => app.Matches(identity));
+            }
+            overlaps = !_foregroundIsFixed;
+        }
+        else
+        {
+            _checkedForeground = 0;
+        }
         if (overlaps == _foregroundCoversIsland)
             return;
 
@@ -443,7 +472,7 @@ public partial class IslandWindow : Window
         var lastPhase = _focusTimer.Phase;
         _focusTimer.Update();
         if (lastPhase == FocusPhase.Running && _focusTimer.Phase == FocusPhase.Finished)
-            SystemSounds.Asterisk.Play();
+            PlayFocusCompletionSound();
 
         long seconds = (long)Math.Ceiling(_focusTimer.Remaining.TotalSeconds);
         long minutes = seconds / 60;
@@ -592,6 +621,23 @@ public partial class IslandWindow : Window
         RefreshTimer();
     }
 
+    private void PlayFocusCompletionSound()
+    {
+        try
+        {
+            if (_focusCompletionSound is null)
+            {
+                var sound = Application.GetResourceStream(new Uri("Sounds/FocusComplete.wav", UriKind.Relative));
+                _focusCompletionSound = new SoundPlayer(sound.Stream);
+            }
+            _focusCompletionSound.Play();
+        }
+        catch (Exception error) when (error is IOException or InvalidOperationException or TimeoutException)
+        {
+            SystemSounds.Asterisk.Play();
+        }
+    }
+
     private void RefreshCompact()
     {
         CompactText.Text = _focusTimer.Phase switch
@@ -697,6 +743,12 @@ public partial class IslandWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _closing = true;
+        if (_focusCompletionSound is { } sound)
+        {
+            sound.Stop();
+            sound.Stream?.Dispose();
+            sound.Dispose();
+        }
         _tick.Stop();
         _waveformTick.Stop();
         _collapseDelay.Stop();

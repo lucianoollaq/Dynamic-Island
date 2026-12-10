@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Linq;
 using System.Threading;
 using System.Windows;
 using Forms = System.Windows.Forms;
@@ -29,9 +30,43 @@ public partial class App : Application
 
         var island = new IslandWindow();
         MainWindow = island;
+        var catalog = DesktopApps.ReadCatalog();
+        var preferences = IslandVisibilityPreference.Load(catalog);
+        IslandVisibilityWindow? options = null;
+
+        void ApplyPreferences()
+        {
+            var apps = catalog.ToDictionary(app => app.Id, StringComparer.OrdinalIgnoreCase);
+            island.SetFixedApps((preferences.FixedIslandApps ?? []).Where(apps.ContainsKey).Select(id => apps[id]).ToArray());
+        }
+
+        void OpenOptions()
+        {
+            if (options is not null)
+            {
+                options.Activate();
+                return;
+            }
+
+            catalog = DesktopApps.ReadCatalog();
+            options = new IslandVisibilityWindow(catalog, preferences, updated =>
+            {
+                if (!updated.Save())
+                    return false;
+                preferences = updated;
+                ApplyPreferences();
+                return true;
+            });
+            options.Closed += (_, _) => options = null;
+            options.Show();
+            options.Activate();
+        }
+
+        ApplyPreferences();
 
         _menu = new Forms.ContextMenuStrip();
         _menu.Items.Add("Abrir isla", null, (_, _) => island.OpenFromKeyboard());
+        _menu.Items.Add("Isla siempre visible…", null, (_, _) => OpenOptions());
         _menu.Items.Add("Salir", null, (_, _) => Shutdown());
         _icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!) ?? (Icon)SystemIcons.Application.Clone();
         _tray = new Forms.NotifyIcon

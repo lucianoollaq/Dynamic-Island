@@ -4,8 +4,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
-using System.Text;
-using Microsoft.Win32.SafeHandles;
 using NAudio.CoreAudioApi;
 using NAudio.CoreAudioApi.Interfaces;
 
@@ -135,17 +133,7 @@ internal sealed class AppVolume : IDisposable
         try
         {
             if (sourceAppId.Contains('!'))
-            {
-                using var process = OpenProcess(ProcessQueryLimitedInformation, false, processId);
-                if (process.IsInvalid)
-                    return false;
-
-                const int MaxAppIdLength = 512;
-                var appId = new StringBuilder(MaxAppIdLength);
-                uint length = MaxAppIdLength;
-                return GetApplicationUserModelId(process, ref length, appId) == 0 &&
-                       string.Equals(sourceAppId, appId.ToString(), StringComparison.OrdinalIgnoreCase);
-            }
+                return string.Equals(sourceAppId, DesktopAppIdentity.GetPackagedId(processId), StringComparison.OrdinalIgnoreCase);
 
             using var desktopProcess = Process.GetProcessById((int)processId);
             if (Path.IsPathFullyQualified(sourceAppId))
@@ -178,13 +166,4 @@ internal sealed class AppVolume : IDisposable
         }
         _sessions.Clear();
     }
-
-    private const uint ProcessQueryLimitedInformation = 0x1000;
-
-    [DllImport("kernel32.dll", ExactSpelling = true)]
-    private static extern SafeProcessHandle OpenProcess(uint desiredAccess, [MarshalAs(UnmanagedType.Bool)] bool inheritHandle,
-        uint processId);
-
-    [DllImport("kernel32.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
-    private static extern int GetApplicationUserModelId(SafeProcessHandle process, ref uint length, StringBuilder appId);
 }
